@@ -23,7 +23,7 @@ export default async function NewsletterArchivePage() {
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-        {archives.map((archive) => (
+        {archives.map((archive: any) => (
           <div
             key={archive.id}
             style={{
