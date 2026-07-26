@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   authors: [{ name: "SurkhetTimes" }],
   creator: "SurkhetTimes",
   publisher: "SurkhetTimes",
-  metadataBase: new URL("https://surkhettimes.com"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://surkhettimes.vercel.app"),
   alternates: {
     canonical: "/",
   },
@@ -93,7 +93,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "NewsMediaOrganization",
               "name": "SurkhetTimes",
-              "url": "https://surkhettimes.com",
+              "url": "https://surkhettimes.vercel.app",
               "foundingLocation": {
                 "@type": "Place",
                 "name": "Surkhet, Karnali Province, Nepal"
