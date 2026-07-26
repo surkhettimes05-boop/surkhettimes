@@ -12,6 +12,16 @@ interface Job {
   postedDate?: string;
 }
 
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'रोजगारी अवसर | Job Openings | SurkhetTimes',
+  description: 'सुर्खेत र कर्णाली प्रदेशमा खुलेका विभिन्न रोजगारीका अवसरहरू (Job openings in Surkhet and Karnali Province)',
+  alternates: {
+    canonical: "/jobs",
+  },
+};
+
 export const revalidate = 60;
 
 export default async function JobsPage() {

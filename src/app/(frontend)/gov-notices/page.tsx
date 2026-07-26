@@ -11,6 +11,16 @@ interface Notice {
   attachmentUrl?: string;
 }
 
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'सरकारी सूचना | Government Notices | SurkhetTimes',
+  description: 'कर्णाली प्रदेश र स्थानीय तहका सरकारी सूचनाहरू (Government notices from Karnali Province and local municipalities)',
+  alternates: {
+    canonical: "/gov-notices",
+  },
+};
+
 export const revalidate = 60;
 
 export default async function NoticesPage() {

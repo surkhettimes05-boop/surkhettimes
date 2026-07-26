@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { client } from '@/sanity/client';
 
-// GROQ query to fetch articles from the last 48 hours, up to 1000 items
-const newsArticlesQuery = `*[_type == "article" && defined(slug.current) && dateTime(date) > dateTime(now()) - 60*60*48] | order(date desc)[0...1000] {
+// GROQ query to fetch latest articles, filtered in TS for 48 hours
+const newsArticlesQuery = `*[_type == "article" && defined(slug.current) && defined(date)] | order(date desc)[0...100] {
   title,
   "slug": slug.current,
   date,
@@ -13,7 +13,12 @@ export async function GET() {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://surkhettimes.vercel.app'));
   
   try {
-    const articles = await client.fetch(newsArticlesQuery);
+    const allArticles = await client.fetch(newsArticlesQuery);
+    const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000);
+    const articles = (allArticles || []).filter((a: any) => {
+      if (!a.date) return false;
+      return new Date(a.date) >= fortyEightHoursAgo;
+    });
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"

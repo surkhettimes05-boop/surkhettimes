@@ -3,6 +3,9 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'सम्पर्क | Contact Us | SurkhetTimes',
   description: 'सुर्खेत टाइम्ससँग सम्पर्क गर्नुहोस् (Contact SurkhetTimes newsroom)',
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 export default function ContactPage() {

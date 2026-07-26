@@ -3,6 +3,9 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'सम्पादकीय नीति | Editorial Policy | SurkhetTimes',
   description: 'सुर्खेत टाइम्सको सम्पादकीय नीति र सिद्धान्तहरू (Our Editorial Policy and Ethics)',
+  alternates: {
+    canonical: "/editorial-policy",
+  },
 };
 
 export default function EditorialPolicyPage() {

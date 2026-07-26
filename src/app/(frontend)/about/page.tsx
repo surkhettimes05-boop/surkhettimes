@@ -3,6 +3,9 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'हाम्रो बारेमा | SurkhetTimes',
   description: 'सुर्खेत टाइम्सको बारेमा जानकारी (About SurkhetTimes)',
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 export default function AboutPage() {

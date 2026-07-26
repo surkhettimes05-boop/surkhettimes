@@ -11,6 +11,16 @@ interface Obituary {
   imageUrl?: string;
 }
 
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'श्रद्धाञ्जली / समवेदना | Obituaries | SurkhetTimes',
+  description: 'सुर्खेत र कर्णाली प्रदेशका श्रद्धाञ्जली तथा समवेदना सन्देशहरू (Obituary and remembrance notices)',
+  alternates: {
+    canonical: "/obituaries",
+  },
+};
+
 export const revalidate = 60; // Revalidate every minute
 
 export default async function ObituariesPage() {

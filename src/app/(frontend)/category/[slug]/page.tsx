@@ -15,6 +15,14 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   return {
     title: `${categoryName} News`,
     description: `Latest ${categoryName} news from Surkhet and Karnali Province.`,
+    alternates: {
+      canonical: `/category/${slug}`,
+    },
+    openGraph: {
+      title: `${categoryName} News`,
+      description: `Latest ${categoryName} news from Surkhet and Karnali Province.`,
+      url: `/category/${slug}`,
+    },
   };
 }
 

@@ -45,6 +45,9 @@ export const metadata: Metadata = {
   creator: "SurkhetTimes",
   publisher: "SurkhetTimes",
   metadataBase: new URL("https://surkhettimes.com"),
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "ne_NP",
