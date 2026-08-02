@@ -115,7 +115,7 @@ const newsStories = [
   }
 ];
 
-async function publishNews() {
+async function prepareReviewDrafts() {
   console.log('Starting publication of top 5 latest real news stories for Nepal (July 22, 2026)...');
   const docsToCreate = [];
   const timestamp = Date.now();
@@ -165,7 +165,7 @@ async function publishNews() {
 
   try {
     const result = await transaction.commit();
-    console.log(`SUCCESS: Successfully published ${result.results.length} news articles to Sanity CMS!`);
+    console.log(`SUCCESS: Prepared ${result.results.length} private newsroom drafts. Nothing was published.`);
     console.log('Document IDs created:');
     result.results.forEach((r, idx) => console.log(` - ${idx + 1}: ${r.id}`));
   } catch (err) {
@@ -174,4 +174,4 @@ async function publishNews() {
   }
 }
 
-publishNews();
+prepareReviewDrafts();

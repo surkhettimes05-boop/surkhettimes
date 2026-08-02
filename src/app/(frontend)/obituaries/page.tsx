@@ -1,11 +1,12 @@
 import React from 'react';
 import { client } from '@/sanity/client';
 import styles from './page.module.css';
+import { obituariesQuery } from '@/sanity/queries';
 
 interface Obituary {
   _id: string;
   name: string;
-  dateOfBirth?: string;
+  age?: number;
   dateOfDeath?: string;
   description?: string;
   imageUrl?: string;
@@ -26,28 +27,19 @@ export const revalidate = 60; // Revalidate every minute
 export default async function ObituariesPage() {
   let obituaries: Obituary[] = [];
   try {
-    obituaries = await client.fetch<Obituary[]>(`
-      *[_type == "obituary"] | order(dateOfDeath desc) {
-        _id,
-        name,
-        dateOfBirth,
-        dateOfDeath,
-        description,
-        "imageUrl": image.asset->url
-      }
-    `);
-  } catch (err) {
+    obituaries = await client.fetch<Obituary[]>(obituariesQuery);
+  } catch {
     console.warn("Could not fetch Sanity obituaries. Falling back to empty array.");
   }
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>Obituaries</h1>
-      <p className={styles.subtitle}>In loving memory of those we have lost</p>
+      <h1 className={styles.title}>श्रद्धाञ्जली तथा शोक सूचना</h1>
+      <p className={styles.subtitle}>परिवारको सहमति र सम्पादकीय प्रमाणीकरण भएका सूचना</p>
 
       {obituaries.length === 0 ? (
         <div className={styles.emptyState}>
-          No obituaries found at this time.
+          अहिले प्रमाणित शोक सूचना उपलब्ध छैन।
         </div>
       ) : (
         <div className={styles.grid}>
@@ -65,10 +57,10 @@ export default async function ObituariesPage() {
               )}
               <div className={styles.content}>
                 <h2 className={styles.name}>{obituary.name}</h2>
-                {(obituary.dateOfBirth || obituary.dateOfDeath) && (
+                {(obituary.age || obituary.dateOfDeath) && (
                   <div className={styles.dates}>
-                    {obituary.dateOfBirth ? new Date(obituary.dateOfBirth).toLocaleDateString() : '?'} -{' '}
-                    {obituary.dateOfDeath ? new Date(obituary.dateOfDeath).toLocaleDateString() : '?'}
+                    {obituary.age ? `उमेर ${obituary.age} वर्ष · ` : ''}
+                    {obituary.dateOfDeath ? new Date(obituary.dateOfDeath).toLocaleDateString('ne-NP') : ''}
                   </div>
                 )}
                 {obituary.description && (

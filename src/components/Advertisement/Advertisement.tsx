@@ -1,6 +1,7 @@
 import React from 'react';
 import styles from './Advertisement.module.css';
 import { urlFor } from '@/sanity/image';
+import Image from 'next/image';
 
 interface AdvertisementData {
   title: string;
@@ -32,15 +33,17 @@ export default function Advertisement({ ad }: AdvertisementProps) {
             rel="noopener noreferrer"
             className={styles.advertisementLink}
           >
-            <span className={styles.advertisementLabel}>Advertisement</span>
-            <img
+            <span className={styles.advertisementLabel}>विज्ञापन</span>
+            <Image
               src={urlFor(ad.bannerImage).url()}
               alt={ad.title}
               className={styles.advertisementImage}
+              width={1200}
+              height={300}
             />
             <div className={styles.advertisementOverlay}>
               <p className={styles.advertisementTitle}>{ad.title}</p>
-              <p className={styles.advertisementClient}>by {ad.client}</p>
+              <p className={styles.advertisementClient}>प्रस्तुतकर्ता: {ad.client}</p>
             </div>
           </a>
         </div>
@@ -51,13 +54,13 @@ export default function Advertisement({ ad }: AdvertisementProps) {
   // Fallback state if no ad is active
   return (
     <div className={`${styles.advertisementWrapper} ${styles.fallbackWrapper}`}>
-      <span className={styles.advertisementLabel}>Space Available</span>
-      <h3 className={styles.fallbackTitle}>Advertise with Us</h3>
+      <span className={styles.advertisementLabel}>विज्ञापन स्थान उपलब्ध</span>
+      <h3 className={styles.fallbackTitle}>यहाँ विज्ञापन दिनुहोस्</h3>
       <p className={styles.fallbackText}>
-        Reach thousands of readers across Karnali Province every day.
+        कर्णालीभरिका स्थानीय पाठकसम्म आफ्नो व्यवसाय पुर्‍याउनुहोस्।
       </p>
       <a href="mailto:advertise@surkhettimes.com" className={styles.fallbackCta}>
-        Contact Us
+        सम्पर्क गर्नुहोस्
       </a>
     </div>
   );

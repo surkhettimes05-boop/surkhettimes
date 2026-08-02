@@ -62,6 +62,7 @@
   animation: fadeIn 0.4s ease-out;
   background-color: #fcfbf9; /* newspaper-like off-white */
 }
+.verificationEmpty { padding: var(--space-10) 0; text-align: center; border-bottom: 1px solid #111; }.verificationEmpty h1 { font-size: var(--fs-3xl); margin: var(--space-2) 0 var(--space-4); }.verificationEmpty p { max-width: 700px; margin-inline: auto; }.verificationEmpty a { display: inline-block; margin-top: var(--space-4); text-decoration: underline; font-weight: 700; }.verificationKicker { color: var(--accent-2); font-weight: 800; text-transform: uppercase; letter-spacing: .1em; }
 
 /* --- Front Page Layout --- */
 .frontPageSection {
@@ -340,6 +341,7 @@
   font-size: var(--fs-sm);
   color: #555;
 }
+.utilityCard span:last-child { display: block; margin-top: var(--space-3); color: var(--accent-1); font-size: var(--fs-xs); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
 
 /* ---- Responsive ---- */
 @media (max-width: 1024px) {

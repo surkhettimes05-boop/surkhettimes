@@ -36,5 +36,8 @@ export const job = defineType({
       title: 'Apply Link',
       type: 'url',
     }),
+    defineField({ name: 'sourceUrl', title: 'Official vacancy source', type: 'url', validation: (rule) => rule.required() }),
+    defineField({ name: 'verified', title: 'Verified by editor', type: 'boolean', initialValue: false, validation: (rule) => rule.required() }),
+    defineField({ name: 'verifiedBy', title: 'Verifying editor', type: 'string' }),
   ],
 });

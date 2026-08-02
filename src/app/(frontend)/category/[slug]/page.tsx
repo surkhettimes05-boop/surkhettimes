@@ -4,6 +4,7 @@ import { client } from "@/sanity/client";
 import { urlFor } from "@/sanity/image";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { articleProjection, verifiedArticleFilter } from "@/sanity/queries";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -11,16 +12,17 @@ interface CategoryPageProps {
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const categoryName = slug.charAt(0).toUpperCase() + slug.slice(1);
+  const labels: Record<string, string> = { news: 'समाचार', politics: 'राजनीति', sports: 'खेलकुद', business: 'व्यापार', agriculture: 'कृषि' };
+  const categoryName = labels[slug] || slug;
   return {
-    title: `${categoryName} News`,
-    description: `Latest ${categoryName} news from Surkhet and Karnali Province.`,
+    title: categoryName,
+    description: `सुर्खेत र कर्णालीका प्रमाणित ${categoryName}।`,
     alternates: {
       canonical: `/category/${slug}`,
     },
     openGraph: {
-      title: `${categoryName} News`,
-      description: `Latest ${categoryName} news from Surkhet and Karnali Province.`,
+      title: categoryName,
+      description: `सुर्खेत र कर्णालीका प्रमाणित ${categoryName}।`,
       url: `/category/${slug}`,
     },
   };
@@ -32,10 +34,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
   
   // Fetch articles that match this category
-  const query = `*[_type == "article" && category == $slug && editorialStatus == "published"] | order(date desc) {
-    _id, title, "slug": slug.current, category, author, date, coverImage, imageVerified,
-    "summary": coalesce(summary, string::split(fullStory, "")[0..200] + "..."), hasAudio, hasVideo
-  }`;
+  const query = `*[${verifiedArticleFilter} && category == $slug] | order(coalesce(publishedAt, date) desc) {${articleProjection}}`;
   const articles = await client.fetch(query, { slug });
 
   // Map category slug to Nepali label for the header
@@ -74,7 +73,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 title={a.title}
                 summary={a.summary || ""}
                 category={a.category}
-                author={a.author || "SurkhetTimes"}
+                author={a.authorProfile?.name || "SurkhetTimes रिपोर्टर"}
                 date={a.date || ""}
                 imageUrl={a.coverImage && a.imageVerified ? urlFor(a.coverImage).width(600).height(400).url() : ""}
                 slug={a.slug || ""}

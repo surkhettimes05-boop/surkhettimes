@@ -1,7 +1,9 @@
 import React from "react";
 import { prisma } from "@/lib/prisma";
+import { connection } from "next/server";
 
 export default async function AdminNewsletterPage() {
+  await connection();
   // In a real app, you would add authentication to protect this page.
   // We'll fetch subscribers directly via Prisma Server Components.
 
@@ -47,7 +49,7 @@ export default async function AdminNewsletterPage() {
             </tr>
           </thead>
           <tbody>
-            {subscribers.map((sub) => (
+            {subscribers.map((sub: any) => (
               <tr key={sub.id}>
                 <td>
                   <strong>{sub.email}</strong>

@@ -72,7 +72,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://surkhettimes.vercel.app'));
   
-  const authorName = article.authorProfile?.name || article.author || 'SurkhetTimes Desk';
+  const authorName = article.authorProfile?.name || 'SurkhetTimes रिपोर्टर';
   const categoryLabels: Record<string, string> = { news: "समाचार", politics: "राजनीति", sports: "खेलकुद", business: "व्यापार", agriculture: "कृषि" };
   const categoryLabel = categoryLabels[article.category] || article.category;
   const articleUrl = `${baseUrl}/article/${article.slug}`;
@@ -81,7 +81,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     "headline": article.title,
-    "image": article.coverImage ? [
+    "image": article.coverImage && article.imageVerified ? [
       urlFor(article.coverImage).width(1200).height(1200).url(), // 1x1
       urlFor(article.coverImage).width(1200).height(900).url(),  // 4x3
       urlFor(article.coverImage).width(1200).height(675).url()   // 16x9
@@ -91,7 +91,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     "author": [{
       "@type": "Person",
       "name": authorName,
-      "url": `${baseUrl}/author/${encodeURIComponent(authorName.toLowerCase().replace(/\\s+/g, '-'))}`
+      "url": `${baseUrl}/author/${article.authorProfile.slug}`
     }],
     "publisher": {
       "@type": "NewsMediaOrganization",
@@ -147,7 +147,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 ) : authorName.charAt(0)}
               </div>
               <div>
-                <span className={styles.authorName}>{authorName}</span>
+                {article.authorProfile?.slug ? <Link className={styles.authorName} href={`/author/${article.authorProfile.slug}`}>{authorName}</Link> : <span className={styles.authorName}>{authorName}</span>}
+                {article.authorProfile?.role && <span className={styles.authorRole}>{article.authorProfile.role}</span>}
                 <span className={styles.publishDate}>{article.date}</span>
               </div>
             </div>
@@ -181,7 +182,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               </div>
             )}
           </div>
-          {article.imageVerified && article.imageCaption && <p className={styles.imageCaption}>{article.imageCaption}</p>}
+          {article.imageVerified && article.imageCaption && <p className={styles.imageCaption}>{article.imageCaption}{article.imageCredit ? ` — तस्बिर: ${article.imageCredit}` : ''}</p>}
+
+          <div className={styles.verificationBox}>
+            <p><strong>रिपोर्टिङ स्थान:</strong> {article.localArea}</p>
+            <p><strong>सम्पादकीय जाँच:</strong> {article.editorName} · {new Date(article.reviewedAt).toLocaleString('ne-NP')}</p>
+            <p><strong>अन्तिम अद्यावधिक:</strong> {new Date(article._updatedAt).toLocaleString('ne-NP')}</p>
+            <p><strong>स्रोत:</strong> <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer">प्राथमिक/विश्वसनीय स्रोत हेर्नुहोस्</a></p>
+          </div>
 
           {/* Audio/Video Player */}
           {(article.audioUrl || article.videoUrl) && (
@@ -197,6 +205,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             facts={article.facts}
             fullStory={article.fullStory}
           />
+
+          {article.corrections?.length > 0 && <section className={styles.correctionsLog} aria-labelledby="corrections-title"><h2 id="corrections-title">सुधार तथा अद्यावधिक</h2>{article.corrections.map((correction: { date: string; note: string }, index: number) => <div key={`${correction.date}-${index}`}><time dateTime={correction.date}>{new Date(correction.date).toLocaleString('ne-NP')}</time><p>{correction.note}</p></div>)}</section>}
 
           {/* Corrections Notice */}
           <div className={styles.correctionsNotice}>
@@ -263,7 +273,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   title={a.title}
                   summary={a.summary}
                   category={a.category}
-                  author={a.author}
+                  author={a.authorProfile?.name || "SurkhetTimes रिपोर्टर"}
                   date={a.date || ""}
                   imageUrl={a.coverImage && a.imageVerified ? urlFor(a.coverImage).width(600).height(400).url() : ""}
                   slug={a.slug}

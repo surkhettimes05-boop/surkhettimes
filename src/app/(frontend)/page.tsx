@@ -1,6 +1,6 @@
 import styles from "./page.module.css";
 import { client } from "@/sanity/client";
-import { articlesQuery, advertisementsQuery } from "@/sanity/queries";
+import { agricultureArticlesQuery, articlesQuery, advertisementsQuery, jobsQuery, noticesQuery, obituariesQuery } from "@/sanity/queries";
 import { urlFor } from "@/sanity/image";
 import Advertisement from "@/components/Advertisement/Advertisement";
 import Image from "next/image";
@@ -11,44 +11,35 @@ export const revalidate = 60; // revalidate every 60 seconds
 export default async function HomePage() {
   let articles: any[] = [];
   let ads: any[] = [];
+  let jobs: any[] = [];
+  let notices: any[] = [];
+  let obituaries: any[] = [];
+  let agriculture: any[] = [];
   try {
-    const allArticles = await client.fetch(articlesQuery);
-    articles = allArticles;
-    ads = await client.fetch(advertisementsQuery);
+    [articles, ads, jobs, notices, obituaries, agriculture] = await Promise.all([
+      client.fetch(articlesQuery), client.fetch(advertisementsQuery), client.fetch(jobsQuery),
+      client.fetch(noticesQuery), client.fetch(obituariesQuery), client.fetch(agricultureArticlesQuery),
+    ]);
   } catch {
     console.warn("Could not fetch Sanity data for HomePage.");
   }
   const heroArticle = articles[0] || null;
   const homeAd = ads[0] || null;
 
-  if (!heroArticle) {
-    return (
-      <div className={styles.page}>
-        <div className="container" style={{ padding: "4rem 0", textAlign: "center" }}>
-          <h1 style={{ fontFamily: 'serif' }}>प्रमाणित समाचार तयार हुँदैछन्</h1>
-          <p style={{ marginTop: '1rem' }}>सम्पादकीय जाँच पूरा भएपछि नयाँ समाचार यहाँ प्रकाशित हुनेछ।</p>
-          <p style={{ marginTop: '1rem' }}>
-            <Link href="/editorial-policy" style={{ textDecoration: 'underline' }}>हाम्रो सम्पादकीय नीति पढ्नुहोस्</Link>
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className={styles.page}>
       {/* Breaking News Ticker */}
-      <div className={styles.ticker}>
+      {articles.length > 0 && <div className={styles.ticker}>
         <span className={styles.tickerLabel}>ताजा</span>
         <div className={styles.tickerTrack}>
           <p className={styles.tickerText}>
             {articles.slice(0, 5).map((a: { title: string }) => a.title).join(" • ")}
           </p>
         </div>
-      </div>
+      </div>}
 
       {/* Front Page Layout */}
-      <section className={styles.frontPageSection}>
+      {heroArticle ? <section className={styles.frontPageSection}>
         <div className={`container ${styles.frontPageInner}`}>
           {/* Left Column (Lead Story) */}
           <div className={styles.leadStory}>
@@ -71,7 +62,7 @@ export default async function HomePage() {
                 </Link>
               </h1>
               <div className={styles.leadMeta}>
-                <span className={styles.leadByline}>{heroArticle.author}</span>
+                <Link className={styles.leadByline} href={`/author/${heroArticle.authorProfile.slug}`}>{heroArticle.authorProfile.name}</Link>
                 <span className={styles.metaDivider}>|</span>
                 <span className={styles.leadDate}>{heroArticle.date}</span>
                 {heroArticle.hasAudio && (
@@ -87,7 +78,7 @@ export default async function HomePage() {
             {articles.slice(1, 5).map((article: any) => (
               <div key={article._id} className={styles.secondaryArticle}>
                 <span className={styles.secondaryCategory}>
-                  {article.category}
+                  {({ news: 'समाचार', politics: 'राजनीति', sports: 'खेलकुद', business: 'व्यापार', agriculture: 'कृषि' } as Record<string, string>)[article.category] || article.category}
                 </span>
                 <h3 className={styles.secondaryHeadline}>
                   <Link href={`/article/${article.slug}`} lang={/[\u0900-\u097F]/.test(article.title) ? "ne" : "en"}>{article.title}</Link>
@@ -97,7 +88,7 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
-      </section>
+      </section> : <section className={styles.verificationEmpty}><div className="container"><p className={styles.verificationKicker}>विश्वसनीयता पहिले</p><h1>प्रमाणित स्थानीय समाचार तयार हुँदैछन्</h1><p>स्रोत, रिपोर्टर, स्थान र सम्पादकीय जाँच पूरा भएका समाचार मात्र यहाँ देखिन्छन्। स्थानीय सेवाहरू तल उपलब्ध छन्।</p><Link href="/editorial-policy">हाम्रो सम्पादकीय नीति पढ्नुहोस्</Link></div></section>}
 
       {/* Leaderboard Ad Slot */}
       <div className="container">
@@ -134,22 +125,26 @@ export default async function HomePage() {
             <Link href="/obituaries" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>🕯️</span>
               <h3>शोक सूचना</h3>
-              <p>शोक सन्देश र श्रद्धाञ्जली</p>
+              <p>{obituaries[0]?.name ? `${obituaries[0].name} — श्रद्धाञ्जली` : 'शोक सन्देश र श्रद्धाञ्जली'}</p>
+              <span>{obituaries.length} सूचना</span>
             </Link>
             <Link href="/jobs" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>💼</span>
               <h3>रोजगारी</h3>
-              <p>स्थानीय जागिर र अवसरहरू</p>
+              <p>{jobs[0]?.title || 'स्थानीय जागिर र अवसरहरू'}</p>
+              <span>{jobs.length} खुला अवसर</span>
             </Link>
             <Link href="/gov-notices" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>📋</span>
               <h3>सरकारी सूचना</h3>
-              <p>टेन्डर, परीक्षा नतिजा, नोटिस</p>
+              <p>{notices[0]?.title || 'टेन्डर, परीक्षा नतिजा, नोटिस'}</p>
+              <span>{notices.length} सूचना</span>
             </Link>
             <Link href="/category/agriculture" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>🌾</span>
               <h3>कृषि / मौसम</h3>
-              <p>मौसम पूर्वानुमान र कृषि सल्लाह</p>
+              <p>{agriculture[0]?.title || 'कृषि समाचार र स्थानीय सल्लाह'}</p>
+              <span>{agriculture.length} प्रमाणित समाचार</span>
             </Link>
           </div>
         </div>

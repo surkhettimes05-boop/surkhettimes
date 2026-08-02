@@ -1,0 +1,9 @@
+.page { padding: var(--space-8) 0 var(--space-10); }
+.profile { display: grid; grid-template-columns: 160px 1fr; gap: var(--space-7); padding-bottom: var(--space-8); margin-bottom: var(--space-8); border-bottom: 1px solid #b8b4aa; }
+.photo { width: 160px; height: 160px; object-fit: cover; border: 1px solid #111; }
+.eyebrow { color: var(--accent-2); text-transform: uppercase; font-weight: 800; letter-spacing: .08em; }
+.profile h1 { font-size: var(--fs-3xl); margin: var(--space-2) 0; }.role { font-weight: 700; }.bio { max-width: 720px; margin-top: var(--space-3); }.beats { margin-top: var(--space-3); color: var(--text-secondary); }
+.contacts { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); }.contacts a { text-decoration: underline; }
+.sectionTitle { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-6); }.sectionTitle a { text-decoration: underline; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }.empty { padding: var(--space-6); border: 1px solid #d4d0c5; }
+@media (max-width: 760px) { .profile { grid-template-columns: 1fr; }.grid { grid-template-columns: 1fr; }.sectionTitle { align-items: flex-start; flex-direction: column; gap: var(--space-2); } }

@@ -30,6 +30,29 @@ export const author = defineType({
       type: 'text',
     }),
     defineField({
+      name: 'role',
+      title: 'Newsroom role',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'email',
+      title: 'Public contact email',
+      type: 'email',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'phone',
+      title: 'Public contact phone',
+      type: 'string',
+    }),
+    defineField({
+      name: 'beats',
+      title: 'Coverage beats',
+      type: 'array',
+      of: [{ type: 'string' }],
+    }),
+    defineField({
       name: 'twitter',
       title: 'Twitter URL',
       type: 'url',

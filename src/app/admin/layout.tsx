@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import styled from "styled-components";
 import "./admin.css"; // Basic styles for admin
 
 export default function AdminLayout({
@@ -13,6 +12,9 @@ export default function AdminLayout({
       <aside className="admin-sidebar">
         <div className="admin-logo">Surkhet Times Admin</div>
         <nav className="admin-nav">
+          <Link href="/admin/review" className="admin-nav-link">
+            Editorial review
+          </Link>
           <Link href="/admin/newsletter" className="admin-nav-link">
             Newsletter
           </Link>

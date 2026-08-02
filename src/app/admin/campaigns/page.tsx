@@ -1,8 +1,9 @@
 import React from "react";
 import { prisma } from "@/lib/prisma";
-import Link from "next/link";
+import { connection } from "next/server";
 
 export default async function AdminCampaignsPage() {
+  await connection();
   const campaigns = await prisma.campaign.findMany({
     orderBy: { createdAt: "desc" },
     take: 20,
@@ -40,7 +41,7 @@ export default async function AdminCampaignsPage() {
             </tr>
           </thead>
           <tbody>
-            {campaigns.map((camp) => (
+            {campaigns.map((camp: any) => (
               <tr key={camp.id}>
                 <td>
                   <strong>{camp.name}</strong>
