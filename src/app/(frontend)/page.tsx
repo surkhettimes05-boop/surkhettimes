@@ -3,6 +3,8 @@ import { client } from "@/sanity/client";
 import { articlesQuery, advertisementsQuery } from "@/sanity/queries";
 import { urlFor } from "@/sanity/image";
 import Advertisement from "@/components/Advertisement/Advertisement";
+import Image from "next/image";
+import Link from "next/link";
 
 export const revalidate = 60; // revalidate every 60 seconds
 
@@ -13,7 +15,7 @@ export default async function HomePage() {
     const allArticles = await client.fetch(articlesQuery);
     articles = allArticles;
     ads = await client.fetch(advertisementsQuery);
-  } catch (error) {
+  } catch {
     console.warn("Could not fetch Sanity data for HomePage.");
   }
   const heroArticle = articles[0] || null;
@@ -23,9 +25,10 @@ export default async function HomePage() {
     return (
       <div className={styles.page}>
         <div className="container" style={{ padding: "4rem 0", textAlign: "center" }}>
-          <h2 style={{ fontFamily: 'serif' }}>आजको मुख्य समाचार तयार हुँदैछ।</h2>
+          <h1 style={{ fontFamily: 'serif' }}>प्रमाणित समाचार तयार हुँदैछन्</h1>
+          <p style={{ marginTop: '1rem' }}>सम्पादकीय जाँच पूरा भएपछि नयाँ समाचार यहाँ प्रकाशित हुनेछ।</p>
           <p style={{ marginTop: '1rem' }}>
-            <a href="/archive" style={{ textDecoration: 'underline' }}>पुराना समाचार पढ्नुहोस्</a>
+            <Link href="/editorial-policy" style={{ textDecoration: 'underline' }}>हाम्रो सम्पादकीय नीति पढ्नुहोस्</Link>
           </p>
         </div>
       </div>
@@ -49,20 +52,23 @@ export default async function HomePage() {
         <div className={`container ${styles.frontPageInner}`}>
           {/* Left Column (Lead Story) */}
           <div className={styles.leadStory}>
-            {heroArticle.coverImage && (
+            {heroArticle.coverImage && heroArticle.imageVerified && (
               <div className={styles.leadImageWrapper}>
-                <img 
+                <Image
                   src={urlFor(heroArticle.coverImage).width(1200).height(800).url()} 
                   alt={heroArticle.title} 
                   className={styles.leadImage}
+                  width={1200}
+                  height={800}
+                  priority
                 />
               </div>
             )}
             <div className={styles.leadContent}>
               <h1 className={styles.leadHeadline}>
-                <a href={`/article/${heroArticle.slug}`}>
+                <Link href={`/article/${heroArticle.slug}`} lang={/[\u0900-\u097F]/.test(heroArticle.title) ? "ne" : "en"}>
                   {heroArticle.title}
-                </a>
+                </Link>
               </h1>
               <div className={styles.leadMeta}>
                 <span className={styles.leadByline}>{heroArticle.author}</span>
@@ -84,7 +90,7 @@ export default async function HomePage() {
                   {article.category}
                 </span>
                 <h3 className={styles.secondaryHeadline}>
-                  <a href={`/article/${article.slug}`}>{article.title}</a>
+                  <Link href={`/article/${article.slug}`} lang={/[\u0900-\u097F]/.test(article.title) ? "ne" : "en"}>{article.title}</Link>
                 </h3>
                 <p className={styles.secondaryExcerpt}>{article.summary}</p>
               </div>
@@ -110,9 +116,9 @@ export default async function HomePage() {
             </p>
           </div>
           <div className={styles.editorialAudioChannels}>
-            <a href="#" className={styles.editorialChannelBtn}>WhatsApp</a>
-            <a href="#" className={styles.editorialChannelBtn}>Telegram</a>
-            <a href="#" className={styles.editorialChannelBtn}>YouTube</a>
+            <a href="https://whatsapp.com/channel/surkhettimes" target="_blank" rel="noopener noreferrer" className={styles.editorialChannelBtn}>WhatsApp</a>
+            <a href="https://t.me/surkhettimes" target="_blank" rel="noopener noreferrer" className={styles.editorialChannelBtn}>Telegram</a>
+            <Link href="/audio-brief" className={styles.editorialChannelBtn}>वेबमा सुन्नुहोस्</Link>
           </div>
         </div>
       </section>
@@ -125,26 +131,26 @@ export default async function HomePage() {
             <div className={styles.sectionLine}></div>
           </div>
           <div className={styles.utilitiesGrid}>
-            <a href="#" className={styles.utilityCard}>
+            <Link href="/obituaries" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>🕯️</span>
               <h3>शोक सूचना</h3>
               <p>शोक सन्देश र श्रद्धाञ्जली</p>
-            </a>
-            <a href="#" className={styles.utilityCard}>
+            </Link>
+            <Link href="/jobs" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>💼</span>
               <h3>रोजगारी</h3>
               <p>स्थानीय जागिर र अवसरहरू</p>
-            </a>
-            <a href="#" className={styles.utilityCard}>
+            </Link>
+            <Link href="/gov-notices" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>📋</span>
               <h3>सरकारी सूचना</h3>
               <p>टेन्डर, परीक्षा नतिजा, नोटिस</p>
-            </a>
-            <a href="#" className={styles.utilityCard}>
+            </Link>
+            <Link href="/category/agriculture" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>🌾</span>
               <h3>कृषि / मौसम</h3>
               <p>मौसम पूर्वानुमान र कृषि सल्लाह</p>
-            </a>
+            </Link>
           </div>
         </div>
       </section>

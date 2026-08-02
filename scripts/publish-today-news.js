@@ -142,7 +142,9 @@ async function publishNews() {
       fullStory: story.fullStory,
       hasVideo: false,
       hasAudio: false,
-      sourceType: 'human',
+      sourceType: 'ai_draft',
+      editorialStatus: 'draft',
+      imageVerified: false,
     };
 
     if (imageAssetId) {

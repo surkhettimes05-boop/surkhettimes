@@ -69,6 +69,7 @@
   line-height: var(--lh-tight);
   color: var(--text-primary);
   margin-bottom: var(--space-4);
+  overflow-wrap: anywhere;
 }
 
 /* --- Meta --- */
@@ -147,6 +148,13 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
   margin-bottom: var(--space-6);
+}
+
+.imageCaption {
+  margin-top: calc(var(--space-5) * -1);
+  margin-bottom: var(--space-6);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
 }
 
 .imagePlaceholder {

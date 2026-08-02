@@ -48,6 +48,7 @@ export async function GET(request: Request) {
         // Prepare the new document
         const newArticle = {
           _type: 'article',
+          _id: `drafts.${crypto.randomUUID()}`,
           title: item.title,
           slug: { _type: 'slug', current: generateSlug(item.title) },
           category: 'news',
@@ -58,9 +59,13 @@ export async function GET(request: Request) {
           hasAudio: false,
           hasVideo: false,
           suggestedTags: ["Surkhet News", "Karnali Province", "Nepal News"],
+          sourceType: 'ai_draft',
+          editorialStatus: 'draft',
+          imageVerified: false,
+          sourceUrl: item.link,
         };
 
-        // 4. Publish to Sanity!
+        // 4. Save as a review draft. Editors must fact-check before publishing.
         await client.create(newArticle);
         addedCount++;
       }

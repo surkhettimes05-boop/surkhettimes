@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
 import Link from 'next/link';
 import NepaliDate from 'nepali-date-converter';
 import styles from './Header.module.css';
@@ -18,14 +18,22 @@ const NAV_ITEMS = [
 ] as const;
 
 export default function Header() {
-  const [nepaliDateStr, setNepaliDateStr] = useState('');
+  const [nepaliDateStr] = useState(() => new NepaliDate().format('ddd, DD MMMM YYYY'));
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileMenuId = useId();
 
   useEffect(() => {
-    // Generate Nepali Date client-side to avoid hydration mismatch
-    const nd = new NepaliDate();
-    setNepaliDateStr(nd.format('ddd, DD MMMM YYYY'));
-  }, []);
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
 
   return (
     <header className={styles.header} role="banner">
@@ -44,6 +52,7 @@ export default function Header() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
+            aria-controls={mobileMenuId}
           >
             <span className={styles.hamburgerLine} />
             <span className={styles.hamburgerLine} />
@@ -53,7 +62,7 @@ export default function Header() {
       </div>
 
       {/* ─── Mobile Slide-in Nav ─── */}
-      <div className={`${styles.mobileNav} ${mobileOpen ? styles.mobileNavOpen : ''}`}>
+      <div id={mobileMenuId} className={`${styles.mobileNav} ${mobileOpen ? styles.mobileNavOpen : ''}`} aria-hidden={!mobileOpen}>
         <nav className={styles.mobileNavLinks} aria-label="Mobile navigation">
           {NAV_ITEMS.map((item) => (
             <Link
@@ -109,7 +118,7 @@ export default function Header() {
             </Link>
           </div>
           <div className={styles.datelineRight}>
-            SURKHET, 28°C
+            SURKHET
           </div>
         </div>
       </div>

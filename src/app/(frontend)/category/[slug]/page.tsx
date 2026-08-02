@@ -1,9 +1,9 @@
-import { notFound } from "next/navigation";
 import ArticleCard from "@/components/ArticleCard/ArticleCard";
 import styles from "./page.module.css";
 import { client } from "@/sanity/client";
 import { urlFor } from "@/sanity/image";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -32,7 +32,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
   
   // Fetch articles that match this category
-  const query = `*[_type == "article" && category == $slug] | order(date desc)`;
+  const query = `*[_type == "article" && category == $slug && editorialStatus == "published"] | order(date desc) {
+    _id, title, "slug": slug.current, category, author, date, coverImage, imageVerified,
+    "summary": coalesce(summary, string::split(fullStory, "")[0..200] + "..."), hasAudio, hasVideo
+  }`;
   const articles = await client.fetch(query, { slug });
 
   // Map category slug to Nepali label for the header
@@ -51,7 +54,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <div className="container">
         <header className={styles.categoryHeader}>
           <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-            <a href="/">गृहपृष्ठ</a>
+            <Link href="/">गृहपृष्ठ</Link>
             <span className={styles.breadcrumbSep}>›</span>
             <span className={styles.breadcrumbCurrent}>{nepaliTitle}</span>
           </nav>
@@ -73,8 +76,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 category={a.category}
                 author={a.author || "SurkhetTimes"}
                 date={a.date || ""}
-                imageUrl={a.coverImage ? urlFor(a.coverImage).width(600).height(400).url() : ""}
-                slug={a.slug?.current || ""}
+                imageUrl={a.coverImage && a.imageVerified ? urlFor(a.coverImage).width(600).height(400).url() : ""}
+                slug={a.slug || ""}
                 hasAudio={a.hasAudio}
                 hasVideo={a.hasVideo}
               />

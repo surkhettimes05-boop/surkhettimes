@@ -9,6 +9,7 @@ import { client } from "@/sanity/client";
 import { articleBySlugQuery, articleSlugsQuery, articlesQuery, advertisementsQuery } from "@/sanity/queries";
 import { urlFor } from "@/sanity/image";
 import Advertisement from "@/components/Advertisement/Advertisement";
+import Link from "next/link";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -18,7 +19,7 @@ export async function generateStaticParams() {
   try {
     const slugs = await client.fetch(articleSlugsQuery);
     return slugs || [];
-  } catch (error) {
+  } catch {
     console.warn("Could not fetch Sanity slugs for static generation. Returning empty array.");
     return [];
   }
@@ -72,6 +73,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://surkhettimes.vercel.app'));
   
   const authorName = article.authorProfile?.name || article.author || 'SurkhetTimes Desk';
+  const categoryLabels: Record<string, string> = { news: "समाचार", politics: "राजनीति", sports: "खेलकुद", business: "व्यापार", agriculture: "कृषि" };
+  const categoryLabel = categoryLabels[article.category] || article.category;
+  const articleUrl = `${baseUrl}/article/${article.slug}`;
   
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -121,18 +125,18 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         <article className={styles.articleMain}>
           {/* Breadcrumb */}
           <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-            <a href="/">गृहपृष्ठ</a>
+            <Link href="/">गृहपृष्ठ</Link>
             <span className={styles.breadcrumbSep}>›</span>
-            <a href="#">{article.category}</a>
+            <Link href={`/category/${article.category}`}>{categoryLabel}</Link>
             <span className={styles.breadcrumbSep}>›</span>
             <span className={styles.breadcrumbCurrent}>{article.title}</span>
           </nav>
 
           {/* Category Badge */}
-          <span className={styles.categoryBadge}>{article.category}</span>
+          <span className={styles.categoryBadge}>{categoryLabel}</span>
 
           {/* Title */}
-          <h1 className={styles.articleTitle}>{article.title}</h1>
+          <h1 className={styles.articleTitle} lang={/[\u0900-\u097F]/.test(article.title) ? "ne" : "en"}>{article.title}</h1>
 
           {/* Meta */}
           <div className={styles.articleMeta}>
@@ -148,21 +152,21 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               </div>
             </div>
             <div className={styles.shareButtons}>
-              <button className={styles.shareBtn} aria-label="Share on Facebook">
+              <a className={styles.shareBtn} aria-label="Share on Facebook" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(articleUrl)}`} target="_blank" rel="noopener noreferrer">
                 📘
-              </button>
-              <button className={styles.shareBtn} aria-label="Share on WhatsApp">
+              </a>
+              <a className={styles.shareBtn} aria-label="Share on WhatsApp" href={`https://wa.me/?text=${encodeURIComponent(`${article.title} ${articleUrl}`)}`} target="_blank" rel="noopener noreferrer">
                 📱
-              </button>
-              <button className={styles.shareBtn} aria-label="Copy link">
+              </a>
+              <a className={styles.shareBtn} aria-label="Open article link" href={articleUrl}>
                 🔗
-              </button>
+              </a>
             </div>
           </div>
 
           {/* Hero Image */}
           <div className={styles.articleImage}>
-            {article.coverImage ? (
+            {article.coverImage && article.imageVerified ? (
               <Image 
                 src={urlFor(article.coverImage).width(1200).height(800).url()} 
                 alt={article.title} 
@@ -177,6 +181,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               </div>
             )}
           </div>
+          {article.imageVerified && article.imageCaption && <p className={styles.imageCaption}>{article.imageCaption}</p>}
 
           {/* Audio/Video Player */}
           {(article.audioUrl || article.videoUrl) && (
@@ -234,10 +239,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               हरेक दिन बिहान — सुर्खेत र कर्णालीका मुख्य समाचार सुन्नुहोस्।
             </p>
             <div className={styles.ctaButtons}>
-              <a href="#" className={styles.ctaBtn}>
+              <a href="https://whatsapp.com/channel/surkhettimes" target="_blank" rel="noopener noreferrer" className={styles.ctaBtn}>
                 📱 WhatsApp
               </a>
-              <a href="#" className={styles.ctaBtn}>
+              <a href="https://t.me/surkhettimes" target="_blank" rel="noopener noreferrer" className={styles.ctaBtn}>
                 ✈️ Telegram
               </a>
             </div>
@@ -260,7 +265,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   category={a.category}
                   author={a.author}
                   date={a.date || ""}
-                  imageUrl={a.coverImage ? urlFor(a.coverImage).width(600).height(400).url() : ""}
+                  imageUrl={a.coverImage && a.imageVerified ? urlFor(a.coverImage).width(600).height(400).url() : ""}
                   slug={a.slug}
                   hasAudio={a.hasAudio}
                   hasVideo={a.hasVideo}

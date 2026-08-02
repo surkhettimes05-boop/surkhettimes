@@ -1,4 +1,4 @@
-export const articlesQuery = `*[_type == "article" && defined(date)] | order(date desc) {
+export const articlesQuery = `*[_type == "article" && defined(date) && editorialStatus == "published"] | order(date desc) {
   _id,
   title,
   "slug": slug.current,
@@ -13,16 +13,20 @@ export const articlesQuery = `*[_type == "article" && defined(date)] | order(dat
   },
   date,
   coverImage,
+  imageVerified,
+  imageCaption,
+  editorialStatus,
+  sourceUrl,
   facts,
   fullStory,
-  "summary": array::join(string::split(pt::text(fullStory), "")[0..200], "") + "...",
+  "summary": coalesce(summary, string::split(fullStory, "")[0..200] + "..."),
   hasAudio,
   hasVideo,
   audioUrl,
   videoUrl
 }`;
 
-export const articleBySlugQuery = `*[_type == "article" && slug.current == $slug][0] {
+export const articleBySlugQuery = `*[_type == "article" && slug.current == $slug && editorialStatus == "published"][0] {
   _id,
   title,
   "slug": slug.current,
@@ -37,9 +41,13 @@ export const articleBySlugQuery = `*[_type == "article" && slug.current == $slug
   },
   date,
   coverImage,
+  imageVerified,
+  imageCaption,
+  editorialStatus,
+  sourceUrl,
   facts,
   fullStory,
-  "summary": array::join(string::split(pt::text(fullStory), "")[0..200], "") + "...",
+  "summary": coalesce(summary, string::split(fullStory, "")[0..200] + "..."),
   hasAudio,
   hasVideo,
   audioUrl,

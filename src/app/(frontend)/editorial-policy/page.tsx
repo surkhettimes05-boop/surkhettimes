@@ -40,11 +40,15 @@ export default function EditorialPolicyPage() {
           When we make a mistake, we own it. Corrections are clearly marked within the article, and major retractions are featured prominently to maintain reader trust.
         </p>
 
-        <div style={{ marginTop: '3rem', padding: '1.5rem', background: '#f5f5f5', borderLeft: '4px solid var(--accent-2)' }}>
-          <p style={{ fontStyle: 'italic', color: '#555' }}>
-            [Note to editor: Please update this placeholder text with your exact official newsroom policies.]
-          </p>
-        </div>
+        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.8rem', marginTop: '2rem', marginBottom: '1rem' }}>5. Verification and AI-assisted drafts</h2>
+        <p style={{ marginBottom: '1.5rem' }}>
+          Automated feeds and AI-assisted writing are saved as private drafts. A human editor must verify the claims, primary source, headline, category, image relevance, caption and credit before marking a story as published. Unverified drafts never appear on the public website.
+        </p>
+
+        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.8rem', marginTop: '2rem', marginBottom: '1rem' }}>6. Images and attribution</h2>
+        <p style={{ marginBottom: '1.5rem' }}>
+          Images must depict the reported event or be clearly labelled as representative. Editors record captions, credits and source links before publication. Random or unrelated illustrative images are not used as news evidence.
+        </p>
       </div>
     </div>
   );

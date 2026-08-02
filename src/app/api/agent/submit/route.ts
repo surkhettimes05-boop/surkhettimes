@@ -87,7 +87,7 @@ Respond ONLY with the JSON object, no markdown blocks, no other text.`;
     let parsedArticle;
     try {
       parsedArticle = JSON.parse(generatedText);
-    } catch (e) {
+    } catch {
       console.error('Failed to parse NVIDIA JSON:', generatedText);
       return NextResponse.json({ error: 'AI returned invalid JSON format.' }, { status: 502 });
     }
@@ -133,6 +133,8 @@ Respond ONLY with the JSON object, no markdown blocks, no other text.`;
       fullStory: parsedArticle.body,
       rawInput: bulletPoints,
       sourceType: 'ai_draft',
+      editorialStatus: 'draft',
+      imageVerified: false,
       suggestedTags: parsedArticle.suggestedTags || [],
     };
 

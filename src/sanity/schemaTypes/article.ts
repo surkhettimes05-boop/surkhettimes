@@ -62,6 +62,41 @@ export const article = defineType({
       },
     }),
     defineField({
+      name: 'imageVerified',
+      title: 'Image verified for this story',
+      description: 'Confirm that the image genuinely depicts this story before it appears publicly.',
+      type: 'boolean',
+      initialValue: false,
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'imageCaption',
+      title: 'Image caption / credit',
+      type: 'string',
+      hidden: ({ parent }) => !parent?.coverImage,
+    }),
+    defineField({
+      name: 'editorialStatus',
+      title: 'Editorial status',
+      type: 'string',
+      description: 'Only editor-approved stories are visible on the public website.',
+      options: {
+        list: [
+          { title: 'Draft — needs verification', value: 'draft' },
+          { title: 'Published — fact checked', value: 'published' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'draft',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'sourceUrl',
+      title: 'Primary source URL',
+      type: 'url',
+      description: 'A reliable source used to verify the story.',
+    }),
+    defineField({
       name: 'facts',
       title: 'Facts',
       type: 'array',
