@@ -5,10 +5,14 @@ import path from 'path';
 const client = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '91ibblyw',
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
-  token: process.env.SANITY_WRITE_TOKEN || 'skJB43Y6SFsiKwQkS7xRGjUWu8xE1iGVT4HxemQFbTFyFa63UGptF6xlGNU74ROWtgSSEZBfUAXHNZtQv79Ii8yJoPee1V8glShQ6t259R7r891FOnoLSGtWqU4u77PjqV089ZH4hciYAM3yagYjc7Vl60HBJUKHNSGQuiW4SRMrxB3VsFvD',
+  token: process.env.SANITY_WRITE_TOKEN,
   useCdn: false,
   apiVersion: '2024-01-01',
 });
+
+if (!process.env.SANITY_WRITE_TOKEN) {
+  throw new Error('SANITY_WRITE_TOKEN is required to prepare newsroom drafts.');
+}
 
 const articles = [
   {
@@ -27,9 +31,9 @@ const articles = [
   }
 ];
 
-async function publishNews() {
+async function prepareNewsDrafts() {
   for (const article of articles) {
-    console.log(`Publishing: ${article.title}`);
+    console.log(`Preparing draft: ${article.title}`);
     
     // Upload image
     const imageBuffer = fs.readFileSync(article.imagePath);
@@ -41,7 +45,8 @@ async function publishNews() {
     
     // Create post document
     const post = {
-      _type: 'post',
+      _id: `drafts.${crypto.randomUUID()}`,
+      _type: 'article',
       title: article.title,
       slug: {
         _type: 'slug',
@@ -54,27 +59,18 @@ async function publishNews() {
           _ref: asset._id
         }
       },
-      body: [
-        {
-          _type: 'block',
-          _key: (Math.random() + 1).toString(36).substring(7),
-          style: 'normal',
-          markDefs: [],
-          children: [
-            {
-              _type: 'span',
-              _key: (Math.random() + 1).toString(36).substring(7),
-              text: article.content,
-              marks: []
-            }
-          ]
-        }
-      ]
+      fullStory: article.content,
+      category: article.category.toLowerCase(),
+      language: 'en',
+      editorialStatus: 'draft',
+      reportingType: 'aggregated',
+      imageVerified: false,
+      editorNotes: 'Imported legacy material. Rewrite and verify locally before editorial review.',
     };
     
     const result = await client.create(post);
-    console.log(`Successfully created post: ${result._id}\n`);
+    console.log(`Draft prepared: ${result._id}\n`);
   }
 }
 
-publishNews().catch(console.error);
+prepareNewsDrafts().catch(console.error);
