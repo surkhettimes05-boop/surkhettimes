@@ -19,7 +19,7 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
     
     if (!email) {
       setStatus("ERROR");
-      setMessage("Please enter a valid email address.");
+      setMessage("कृपया मान्य इमेल ठेगाना लेख्नुहोस्।");
       return;
     }
 
@@ -39,15 +39,15 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Failed to subscribe");
+        throw new Error(data.error || "सदस्यता लिन सकिएन।");
       }
 
       setStatus("SUCCESS");
-      setMessage(data.message || "Subscribed successfully!");
+      setMessage(data.message || "सदस्यता सफल भयो!");
       setEmail("");
     } catch (err: any) {
       setStatus("ERROR");
-      setMessage(err.message || "An unexpected error occurred.");
+      setMessage(err.message || "अप्रत्याशित त्रुटि भयो।");
     }
   };
 
@@ -56,7 +56,8 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
       <InputWrapper>
         <EmailInput
           type="email"
-          placeholder="Enter your email address"
+          placeholder="आफ्नो इमेल ठेगाना लेख्नुहोस्"
+          aria-label="इमेल ठेगाना"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={status === "LOADING" || status === "SUCCESS"}
@@ -68,7 +69,7 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
           type="submit"
           disabled={status === "LOADING" || status === "SUCCESS"}
         >
-          {status === "LOADING" ? "Subscribing..." : "Subscribe"}
+          {status === "LOADING" ? "सदस्यता लिँदै..." : "सदस्यता लिनुहोस्"}
         </SubmitButton>
       </InputWrapper>
       
@@ -77,10 +78,10 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
       
       <Guarantees>
         <GuaranteeItem>
-          <CheckIcon /> No spam
+          <CheckIcon /> अनावश्यक सन्देश छैन
         </GuaranteeItem>
         <GuaranteeItem>
-          <CheckIcon /> Unsubscribe anytime
+          <CheckIcon /> जुनसुकै बेला सदस्यता हटाउन सकिन्छ
         </GuaranteeItem>
       </Guarantees>
     </FormContainer>

@@ -9,9 +9,9 @@ export const NewsletterFooter: React.FC = () => {
     <FooterContainer>
       <ContentWrapper>
         <TextContent>
-          <Title>Get the Morning Brief</Title>
+          <Title>बिहानी समाचार ब्रिफ</Title>
           <Subtitle>
-            Start your day with the most important stories from Nepal and Karnali.
+            नेपाल र कर्णालीका प्रमुख प्रमाणित समाचारसँग आफ्नो दिन सुरु गर्नुहोस्।
           </Subtitle>
         </TextContent>
         <FormWrapper>

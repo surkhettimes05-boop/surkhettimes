@@ -3,24 +3,30 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { NewsletterHero } from "@/components/Newsletter";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const archive = await prisma.newsletterArchive.findUnique({
-    where: { slug },
-  });
+  try {
+    const { slug } = await params;
+    const archive = await prisma.newsletterArchive.findUnique({
+      where: { slug },
+    });
 
-  if (!archive) {
-    return { title: "Not Found" };
+    if (!archive) {
+      return { title: "Not Found" };
+    }
+
+    return {
+      title: `${archive.title} | Surkhet Times Newsletter`,
+      description: archive.excerpt || "Surkhet Times Morning Brief",
+    };
+  } catch {
+    return { title: "Surkhet Times Newsletter" };
   }
-
-  return {
-    title: `${archive.title} | Surkhet Times Newsletter`,
-    description: archive.excerpt || "Surkhet Times Morning Brief",
-  };
 }
 
 export default async function ArchiveIssuePage({
@@ -29,9 +35,14 @@ export default async function ArchiveIssuePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const archive = await prisma.newsletterArchive.findUnique({
-    where: { slug },
-  });
+  let archive = null;
+  try {
+    archive = await prisma.newsletterArchive.findUnique({
+      where: { slug },
+    });
+  } catch (err) {
+    console.error("Failed to fetch archive issue:", err);
+  }
 
   if (!archive || !archive.isPublic) {
     notFound();

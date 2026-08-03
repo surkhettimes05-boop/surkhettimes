@@ -1,7 +1,10 @@
 import React from "react";
 import { prisma } from "@/lib/prisma";
+import type { NewsletterArchive } from "@prisma/client";
 import Link from "next/link";
 import styled from "styled-components";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Newsletter Archive | Surkhet Times",
@@ -9,11 +12,16 @@ export const metadata = {
 };
 
 export default async function NewsletterArchivePage() {
-  const archives = await prisma.newsletterArchive.findMany({
-    where: { isPublic: true },
-    orderBy: { publishedAt: "desc" },
-    take: 20,
-  });
+  let archives: NewsletterArchive[] = [];
+  try {
+    archives = await prisma.newsletterArchive.findMany({
+      where: { isPublic: true },
+      orderBy: { publishedAt: "desc" },
+      take: 20,
+    });
+  } catch (err) {
+    console.error("Failed to fetch newsletter archives:", err);
+  }
 
   return (
     <div style={{ maxWidth: "800px", margin: "0 auto", padding: "40px 20px" }}>

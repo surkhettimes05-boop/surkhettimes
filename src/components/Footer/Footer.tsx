@@ -48,6 +48,10 @@ export default function Footer() {
             ))}
           </div>
           <div className={styles.legalLinks}>
+            <Link href="/team" className={styles.legalLink}>समाचार कक्ष</Link>
+            <span className={styles.separator}>|</span>
+            <Link href="/editorial-policy" className={styles.legalLink}>सम्पादकीय नीति</Link>
+            <span className={styles.separator}>|</span>
             <Link href="/privacy" className={styles.legalLink}>गोपनीयता नीति</Link>
             <span className={styles.separator}>|</span>
             <Link href="/terms" className={styles.legalLink}>सेवा शर्तहरू</Link>

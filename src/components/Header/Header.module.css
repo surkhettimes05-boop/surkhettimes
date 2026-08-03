@@ -70,6 +70,7 @@
 .masthead {
   padding: 40px 24px 20px;
   text-align: center;
+  overflow: hidden;
 }
 
 .logo {
@@ -80,6 +81,8 @@
   text-decoration: none;
   line-height: 1.1;
   letter-spacing: -0.02em;
+  display: inline-block;
+  max-width: 100%;
 }
 
 .riverMotif {
@@ -152,10 +155,13 @@
   transform: translateX(100%);
   transition: transform var(--hdr-transition);
   padding: 64px 24px 24px;
+  visibility: hidden;
+  overflow-y: auto;
 }
 
 .mobileNavOpen {
   transform: translateX(0);
+  visibility: visible;
 }
 
 .mobileNavLinks {
@@ -225,7 +231,20 @@
   }
 
   .logo {
-    font-size: 2.5rem;
+    font-size: clamp(1.8rem, 10vw, 2.5rem);
+    white-space: nowrap;
+  }
+
+  .masthead {
+    padding: 28px 16px 16px;
+  }
+
+  .datelineBar {
+    margin-inline: 16px;
+  }
+
+  .datelineBarInner {
+    padding-inline: 12px;
   }
 
   .datelineBarInner {

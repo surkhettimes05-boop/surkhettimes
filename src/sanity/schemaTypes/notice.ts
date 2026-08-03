@@ -33,5 +33,8 @@ export const notice = defineType({
         accept: 'application/pdf',
       },
     }),
+    defineField({ name: 'sourceUrl', title: 'Official notice source', type: 'url', validation: (rule) => rule.required() }),
+    defineField({ name: 'verified', title: 'Verified by editor', type: 'boolean', initialValue: false, validation: (rule) => rule.required() }),
+    defineField({ name: 'verifiedBy', title: 'Verifying editor', type: 'string' }),
   ],
 });

@@ -33,5 +33,9 @@ export const obituary = defineType({
         hotspot: true,
       },
     }),
+    defineField({ name: 'familyContact', title: 'Family/contact verification note', type: 'string', description: 'Internal verification record; not shown publicly.' }),
+    defineField({ name: 'consentConfirmed', title: 'Family consent confirmed', type: 'boolean', initialValue: false, validation: (rule) => rule.required() }),
+    defineField({ name: 'verified', title: 'Verified by editor', type: 'boolean', initialValue: false, validation: (rule) => rule.required() }),
+    defineField({ name: 'verifiedBy', title: 'Verifying editor', type: 'string' }),
   ],
 });

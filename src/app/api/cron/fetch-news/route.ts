@@ -48,6 +48,7 @@ export async function GET(request: Request) {
         // Prepare the new document
         const newArticle = {
           _type: 'article',
+          _id: `drafts.${crypto.randomUUID()}`,
           title: item.title,
           slug: { _type: 'slug', current: generateSlug(item.title) },
           category: 'news',
@@ -58,38 +59,21 @@ export async function GET(request: Request) {
           hasAudio: false,
           hasVideo: false,
           suggestedTags: ["Surkhet News", "Karnali Province", "Nepal News"],
+          sourceType: 'ai_draft',
+          editorialStatus: 'draft',
+          imageVerified: false,
+          sourceUrl: item.link,
         };
 
-        // 4. Publish to Sanity!
+        // 4. Save as a review draft. Editors must fact-check before publishing.
         await client.create(newArticle);
         addedCount++;
       }
     }
 
-    // 5. Cleanup Old Articles (Keep only newest 50)
-    let deletedCount = 0;
-    try {
-      // Fetch all article IDs ordered by date descending
-      const allArticles = await client.fetch(`*[_type == "article"] | order(date desc) { _id }`);
-      if (allArticles.length > 50) {
-        const articlesToDelete = allArticles.slice(50); // Get everything after the 50th item
-        
-        // Delete in a single transaction for efficiency
-        const transaction = client.transaction();
-        for (const doc of articlesToDelete) {
-          transaction.delete(doc._id);
-        }
-        await transaction.commit();
-        deletedCount = articlesToDelete.length;
-      }
-    } catch (cleanupError) {
-      console.error("Cleanup failed:", cleanupError);
-      // We don't want to fail the whole cron job just because cleanup failed
-    }
-
     return NextResponse.json({ 
       success: true, 
-      message: `Cron job executed successfully. Published ${addedCount} new articles. Deleted ${deletedCount} old articles.` 
+      message: `Prepared ${addedCount} private review drafts. Nothing was published or deleted.`
     }, { status: 200 });
 
   } catch (error: unknown) {

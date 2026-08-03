@@ -1,15 +1,18 @@
 import React from 'react';
 import { client } from '@/sanity/client';
 import styles from './page.module.css';
+import { jobsQuery } from '@/sanity/queries';
 
 interface Job {
   _id: string;
   title: string;
   company: string;
   location: string;
-  description?: string;
-  applyUrl: string;
-  postedDate?: string;
+  summary?: string;
+  applyLink: string;
+  sourceUrl: string;
+  deadline?: string;
+  verifiedBy?: string;
 }
 
 import { Metadata } from 'next';
@@ -27,31 +30,21 @@ export const revalidate = 60;
 export default async function JobsPage() {
   let jobs: Job[] = [];
   try {
-    jobs = await client.fetch<Job[]>(`
-      *[_type == "job"] | order(postedDate desc) {
-        _id,
-        title,
-        company,
-        location,
-        description,
-        applyUrl,
-        postedDate
-      }
-    `);
-  } catch (err) {
+    jobs = await client.fetch<Job[]>(jobsQuery);
+  } catch {
     console.warn("Could not fetch Sanity jobs. Falling back to empty array.");
   }
 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h1 className={styles.title}>Career Opportunities</h1>
-        <p className={styles.subtitle}>Find your next big step in Surkhet and beyond</p>
+        <h1 className={styles.title}>रोजगारी अवसर</h1>
+        <p className={styles.subtitle}>आधिकारिक स्रोतबाट प्रमाणित सुर्खेत र कर्णालीका खुला अवसर</p>
       </div>
 
       {jobs.length === 0 ? (
         <div className={styles.emptyState}>
-          No job postings available at this time. Check back soon.
+          अहिले प्रमाणित रोजगारी सूचना उपलब्ध छैन।
         </div>
       ) : (
         <div className={styles.jobList}>
@@ -63,18 +56,20 @@ export default async function JobsPage() {
                   <span className={styles.company}>{job.company}</span>
                   <span className={styles.location}>{job.location}</span>
                 </div>
-                {job.description && (
-                  <p className={styles.jobDescription}>{job.description}</p>
+                {job.summary && (
+                  <p className={styles.jobDescription}>{job.summary}</p>
                 )}
+                {job.deadline && <p className={styles.jobDescription}>आवेदन अन्तिम मिति: {new Date(job.deadline).toLocaleDateString('ne-NP')}</p>}
+                <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer">आधिकारिक स्रोत हेर्नुहोस्</a>
               </div>
               <div className={styles.applyAction}>
                 <a
-                  href={job.applyUrl}
+                  href={job.applyLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.applyButton}
                 >
-                  Apply Now
+                  आवेदन दिनुहोस्
                 </a>
               </div>
             </div>
