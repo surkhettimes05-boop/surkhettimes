@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/studio/'], // Disallow crawling of the Sanity studio path
+      disallow: ['/studio/', '/admin/', '/api/'], // Disallow crawling of the Sanity studio path
     },
     sitemap: [
       `${baseUrl}/sitemap.xml`,

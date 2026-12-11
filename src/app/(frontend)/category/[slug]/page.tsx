@@ -1,3 +1,4 @@
+import { publicArticleFilter } from '@/sanity/queries';
 import { notFound } from "next/navigation";
 import ArticleCard from "@/components/ArticleCard/ArticleCard";
 import styles from "./page.module.css";
@@ -32,7 +33,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
   
   // Fetch articles that match this category
-  const query = `*[_type == "article" && category == $slug] | order(date desc)`;
+  const query = `*[${publicArticleFilter} && category == $slug] | order(date desc)`;
   const articles = await client.fetch(query, { slug });
 
   // Map category slug to Nepali label for the header

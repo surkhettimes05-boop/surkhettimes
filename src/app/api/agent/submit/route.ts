@@ -1,27 +1,27 @@
 import { NextResponse } from 'next/server';
 import { client } from '@/sanity/client';
+import { hasBearer, draftSubmissionEnabled, pausedResponse } from '@/lib/editorial-safety';
 
 export const runtime = 'edge';
-
-// Validate Authorization Header
-function validateAuth(req: Request): boolean {
-  const authHeader = req.headers.get('authorization');
-  const token = authHeader?.split('Bearer ')[1];
-  return token === process.env.AGENT_SUBMIT_TOKEN;
-}
 
 export async function POST(req: Request) {
   try {
     // 1. Authenticate Request
-    if (!validateAuth(req)) {
+    if (!hasBearer(req.headers.get('authorization'), process.env.AGENT_SUBMIT_TOKEN)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    if (!draftSubmissionEnabled(process.env)) return pausedResponse();
+    const writeToken = process.env.SANITY_WRITE_TOKEN;
+    if (!writeToken) return pausedResponse();
     const body = await req.json();
-    const { bulletPoints, category } = body;
+    const { bulletPoints, category, sources } = body;
+    const categories = ["news", "politics", "sports", "business", "agriculture"];
+    if (category !== undefined && !categories.includes(category)) return NextResponse.json({error:"Invalid category"}, {status:400});
+    if (!Array.isArray(sources) || sources.length < 1 || sources.length > 10 || !sources.every((source: unknown) => typeof source === "string" && source.length <= 2048 && URL.canParse(source) && new URL(source).protocol === "https:")) return NextResponse.json({error:"Provide HTTPS source URLs"}, {status:400});
 
     // 2. Validate Input
-    if (!bulletPoints || typeof bulletPoints !== 'string' || bulletPoints.trim().length < 20) {
+    if (!bulletPoints || typeof bulletPoints !== 'string' || bulletPoints.trim().length < 20 || bulletPoints.length > 12000) {
       return NextResponse.json(
         { error: 'Invalid input. bulletPoints must be a string of at least 20 characters.' },
         { status: 400 }
@@ -71,8 +71,7 @@ Respond ONLY with the JSON object, no markdown blocks, no other text.`;
     );
 
     if (!nvidiaResponse.ok) {
-      const err = await nvidiaResponse.text();
-      console.error('NVIDIA API Error:', err);
+      console.error('NVIDIA API Error:', nvidiaResponse.status);
       return NextResponse.json({ error: 'Failed to generate article with AI.' }, { status: 502 });
     }
 
@@ -88,20 +87,15 @@ Respond ONLY with the JSON object, no markdown blocks, no other text.`;
     try {
       parsedArticle = JSON.parse(generatedText);
     } catch (e) {
-      console.error('Failed to parse NVIDIA JSON:', generatedText);
+      console.error('Failed to parse NVIDIA JSON');
       return NextResponse.json({ error: 'AI returned invalid JSON format.' }, { status: 502 });
     }
 
-    if (!parsedArticle.headline || !parsedArticle.body) {
+    if (typeof parsedArticle?.headline !== "string" || typeof parsedArticle?.body !== "string" || !parsedArticle.headline.trim() || !parsedArticle.body.trim() || parsedArticle.headline.length > 300 || parsedArticle.body.length > 20000) {
       return NextResponse.json({ error: 'AI response missing headline or body.' }, { status: 502 });
     }
 
     // 5. Publish to Sanity as a Draft
-    const writeToken = process.env.SANITY_WRITE_TOKEN;
-    if (!writeToken) {
-      console.error('Missing SANITY_WRITE_TOKEN');
-      return NextResponse.json({ error: 'Server configuration error.' }, { status: 500 });
-    }
 
     const writeClient = client.withConfig({
       token: writeToken,
@@ -133,7 +127,9 @@ Respond ONLY with the JSON object, no markdown blocks, no other text.`;
       fullStory: parsedArticle.body,
       rawInput: bulletPoints,
       sourceType: 'ai_draft',
-      suggestedTags: parsedArticle.suggestedTags || [],
+      editorialStatus: 'pending',
+      sourceUrls: sources,
+      suggestedTags: Array.isArray(parsedArticle.suggestedTags) ? parsedArticle.suggestedTags.filter((tag: unknown) => typeof tag === 'string').slice(0, 10) : [],
     };
 
     const createdDraft = await writeClient.create(doc);
@@ -148,6 +144,6 @@ Respond ONLY with the JSON object, no markdown blocks, no other text.`;
   } catch (error: unknown) {
     console.error('Agent Submit Error:', error);
     const msg = error instanceof Error ? error.message : 'Unknown error';
-    return NextResponse.json({ error: 'Internal Server Error', details: msg }, { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

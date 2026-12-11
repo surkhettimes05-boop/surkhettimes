@@ -54,9 +54,9 @@ export default function Advertisement({ ad }: AdvertisementProps) {
       <span className={styles.advertisementLabel}>Space Available</span>
       <h3 className={styles.fallbackTitle}>Advertise with Us</h3>
       <p className={styles.fallbackText}>
-        Reach thousands of readers across Karnali Province every day.
+        Connect with readers across Karnali Province.
       </p>
-      <a href="mailto:advertise@surkhettimes.com" className={styles.fallbackCta}>
+      <a href="mailto:surkhettimes05@gmail.com" className={styles.fallbackCta}>
         Contact Us
       </a>
     </div>

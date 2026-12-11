@@ -1,8 +1,9 @@
+import { publicArticleFilter } from '@/sanity/queries';
 import { NextResponse } from 'next/server';
 import { client } from '@/sanity/client';
 
 // GROQ query to fetch latest articles, filtered in TS for 48 hours
-const newsArticlesQuery = `*[_type == "article" && defined(slug.current) && defined(date)] | order(date desc)[0...100] {
+const newsArticlesQuery = `*[${publicArticleFilter} && defined(slug.current) && defined(date)] | order(date desc)[0...100] {
   title,
   "slug": slug.current,
   date,
