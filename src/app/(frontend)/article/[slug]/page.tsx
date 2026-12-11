@@ -114,7 +114,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     <div className={styles.articlePage}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([articleJsonLd, breadcrumbJsonLd]) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([articleJsonLd, breadcrumbJsonLd]).replace(/</g, "\\u003c") }}
       />
       <div className={`container ${styles.articleLayout}`}>
         {/* Main Content */}
@@ -193,6 +193,20 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             fullStory={article.fullStory}
           />
 
+          {article.sourceType === "ai_draft" && (
+            <p>यो सामग्री एआईको सहयोगमा तयार गरी सम्पादकीय समीक्षा गरिएको हो।</p>
+          )}
+          {Array.isArray(article.sourceUrls) && article.sourceUrls.length > 0 && (
+            <section aria-label="समाचारका स्रोतहरू">
+              <h2>समाचारका स्रोतहरू</h2>
+              <ul>
+                {article.sourceUrls.filter((url: unknown): url is string => typeof url === "string" && URL.canParse(url) && new URL(url).protocol === "https:").map((url: string, index: number) => (
+                  <li key={index}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a></li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {/* Corrections Notice */}
           <div className={styles.correctionsNotice}>
             <p>
@@ -231,16 +245,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <div className={styles.ctaPulse}></div>
             <h3>🎧 दैनिक अडियो ब्रिफ</h3>
             <p>
-              हरेक दिन बिहान — सुर्खेत र कर्णालीका मुख्य समाचार सुन्नुहोस्।
+              दैनिक अडियो ब्रिफ पुनः सुरु गर्ने तयारीमा छौँ।
             </p>
-            <div className={styles.ctaButtons}>
-              <a href="#" className={styles.ctaBtn}>
-                📱 WhatsApp
-              </a>
-              <a href="#" className={styles.ctaBtn}>
-                ✈️ Telegram
-              </a>
-            </div>
+
           </div>
         </aside>
       </div>

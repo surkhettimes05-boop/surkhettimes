@@ -67,11 +67,11 @@ export default function Header() {
           ))}
           <div className={styles.mobileNavDivider} />
           <Link
-            href="/audio-brief"
+            href="/category/news"
             className={styles.mobileAudioLink}
             onClick={() => setMobileOpen(false)}
           >
-            दैनिक अडियो ब्रिफ
+            समाचार
           </Link>
         </nav>
       </div>
@@ -104,12 +104,12 @@ export default function Header() {
             {nepaliDateStr || '...'}
           </div>
           <div className={styles.datelineCenter}>
-            <Link href="/audio-brief" className={styles.audioLink}>
-              दैनिक अडियो ब्रिफ
+            <Link href="/category/news" className={styles.audioLink}>
+              समाचार
             </Link>
           </div>
           <div className={styles.datelineRight}>
-            SURKHET, 28°C
+            सुर्खेत · कर्णाली
           </div>
         </div>
       </div>

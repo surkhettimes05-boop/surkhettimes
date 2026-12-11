@@ -115,6 +115,10 @@ export const article = defineType({
       initialValue: 'human',
       group: 'ai',
     }),
+    defineField({name: 'editorialStatus', title: 'Editorial status', type: 'string', options: {list: [{title:'Pending review', value:'pending'}, {title:'Approved by editor', value:'approved'}]}}),
+    defineField({name: 'reviewedBy', title: 'Reviewing editor', type: 'string'}),
+    defineField({name: 'reviewedAt', title: 'Editorial approval timestamp', type: 'datetime'}),
+    defineField({name: 'sourceUrls', title: 'Source evidence URLs', type: 'array', of: [{type:'url'}]}),
     defineField({
       name: 'suggestedTags',
       title: 'AI Suggested Tags',

@@ -36,7 +36,7 @@ export default async function HomePage() {
     <div className={styles.page}>
       {/* Breaking News Ticker */}
       <div className={styles.ticker}>
-        <span className={styles.tickerLabel}>ताजा</span>
+        <span className={styles.tickerLabel}>समाचार</span>
         <div className={styles.tickerTrack}>
           <p className={styles.tickerText}>
             {articles.slice(0, 5).map((a: { title: string }) => a.title).join(" • ")}
@@ -106,13 +106,8 @@ export default async function HomePage() {
               दैनिक अडियो ब्रिफ
             </h3>
             <p className={styles.editorialAudioDesc}>
-              हरेक दिन बिहान ७ बजे — सुर्खेत र कर्णालीका मुख्य समाचार, २ मिनेटमा सुन्नुहोस्।
+              दैनिक अडियो ब्रिफ पुनः सुरु गर्ने तयारीमा छौँ।
             </p>
-          </div>
-          <div className={styles.editorialAudioChannels}>
-            <a href="#" className={styles.editorialChannelBtn}>WhatsApp</a>
-            <a href="#" className={styles.editorialChannelBtn}>Telegram</a>
-            <a href="#" className={styles.editorialChannelBtn}>YouTube</a>
           </div>
         </div>
       </section>
@@ -125,22 +120,22 @@ export default async function HomePage() {
             <div className={styles.sectionLine}></div>
           </div>
           <div className={styles.utilitiesGrid}>
-            <a href="#" className={styles.utilityCard}>
+            <a href="/obituaries" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>🕯️</span>
               <h3>शोक सूचना</h3>
               <p>शोक सन्देश र श्रद्धाञ्जली</p>
             </a>
-            <a href="#" className={styles.utilityCard}>
+            <a href="/jobs" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>💼</span>
               <h3>रोजगारी</h3>
               <p>स्थानीय जागिर र अवसरहरू</p>
             </a>
-            <a href="#" className={styles.utilityCard}>
+            <a href="/gov-notices" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>📋</span>
               <h3>सरकारी सूचना</h3>
               <p>टेन्डर, परीक्षा नतिजा, नोटिस</p>
             </a>
-            <a href="#" className={styles.utilityCard}>
+            <a href="/category/agriculture" className={styles.utilityCard}>
               <span className={styles.utilityIcon}>🌾</span>
               <h3>कृषि / मौसम</h3>
               <p>मौसम पूर्वानुमान र कृषि सल्लाह</p>
